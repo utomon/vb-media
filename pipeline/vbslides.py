@@ -574,6 +574,36 @@ def trio(sp, idx, total, ft):
     footer(im, ft); return im
 
 
+def stage(sp, idx, total, ft):
+    """One step of an evolution line told as a story: headline, story line, one big card on the left,
+    name, price and up to 3 short facts on the right. sp: kicker, lines (max 2), body (max 3 lines), image, name, price, price_label, facts [..3]."""
+    im = canvas(); chrome(im, idx, total)
+    pill(im, (M, 190), sp["kicker"].upper())
+    y = 350
+    for ln in sp["lines"][:2]:
+        text(im, (M, y), ln.upper(), fit(XB, ln.upper(), 84, W - 2 * M), WHITE); y += 84
+    by = y + 22
+    for ln in wrap(sp.get("body", ""), F(MED, 33), W - 2 * M)[:3]:
+        text(im, (M, by), ln, F(MED, 33), (205, 205, 220)); by += 45
+    top = max(640, by + 15)
+    ch = min(600, 1250 - top); cw = int(ch / 1.395)
+    _place(im, _card_img(cw, ch, sp.get("image")), M + cw // 2, top + ch // 2, 0)
+    x = M + cw + 48; mw = W - M - x
+    name = sp.get("name", "")
+    for i, ln in enumerate(wrap(name, F(SEMI, 42), mw)[:2]):
+        text(im, (x, top + 70 + i * 50), ln, F(SEMI, 42), WHITE)
+    ny = top + 70 + 50 * min(2, len(wrap(name, F(SEMI, 42), mw)))
+    price = sp.get("price", "")
+    pf = fit(XB, price, 130, mw)
+    grad_text(im, (x, ny + 105), price, pf, (190, 170, 255), (120, 90, 255))
+    text(im, (x, ny + 145), sp.get("price_label", "Market price").upper(), fit(SEMI, sp.get("price_label", "Market price").upper(), 20, mw), MUTE, 3)
+    d = ImageDraw.Draw(im); fy = ny + 200
+    for f in sp.get("facts", [])[:3]:
+        d.line((x, fy - 34, W - M, fy - 34), fill=(60, 55, 90), width=2)
+        text(im, (x, fy), f, fit(SEMI, f, 30, mw), (220, 215, 240)); fy += 62
+    footer(im, ft); return im
+
+
 def _badge(im, x, y, label):
     d = ImageDraw.Draw(im)
     f = F(XB, 40); w = int(tw(f, label)) + 30
@@ -616,7 +646,7 @@ def ranking(sp, idx, total, ft):
     footer(im, ft); return im
 
 
-BUILDERS = {"trio": trio, "grid": grid, "pair": pair, "ranking": ranking, "photocover": photocover, "cover": cover, "cta_center": cta_center, "phones": phones, "cta_phone": cta_phone, "feature": feature, "photo": photo, "cardstat": cardstat, "bars": bars, "hook": hook, "detail": detail, "point": point, "cta": cta}
+BUILDERS = {"stage": stage, "trio": trio, "grid": grid, "pair": pair, "ranking": ranking, "photocover": photocover, "cover": cover, "cta_center": cta_center, "phones": phones, "cta_phone": cta_phone, "feature": feature, "photo": photo, "cardstat": cardstat, "bars": bars, "hook": hook, "detail": detail, "point": point, "cta": cta}
 
 
 def build(spec, out):
