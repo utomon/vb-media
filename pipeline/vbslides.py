@@ -546,6 +546,34 @@ def grid(sp, idx, total, ft):
     footer(im, ft); return im
 
 
+def trio(sp, idx, total, ft):
+    """One binder row told as a story: headline, 1 to 3 lines of story, three cards each with name, price and a small tag.
+    sp: kicker, lines (max 2), body (story, max 3 wrapped lines), cards [[image, name, price, tag], x3]."""
+    im = canvas(); chrome(im, idx, total)
+    pill(im, (M, 190), sp["kicker"].upper())
+    y = 350
+    for ln in sp["lines"][:2]:
+        text(im, (M, y), ln.upper(), fit(XB, ln.upper(), 84, W - 2 * M), WHITE); y += 84
+    by = y + 22
+    for ln in wrap(sp.get("body", ""), F(MED, 33), W - 2 * M)[:3]:
+        text(im, (M, by), ln, F(MED, 33), (205, 205, 220)); by += 45
+    gap = 30
+    cw = (W - 2 * M - 2 * gap) // 3; ch = int(cw * 1.395)
+    top = max(660, by + 15)  # push the cards down when the story runs to 3 lines
+    for i, cd in enumerate((sp.get("cards") or [])[:3]):
+        img, name, price, tag = (list(cd) + ["", "", "", ""])[:4]
+        cx = M + cw // 2 + i * (cw + gap)
+        _place(im, _card_img(cw, ch, img), cx, top + ch // 2, 0, glow=(70, 40, 200))
+        ny = top + ch + 50
+        text(im, (cx, ny), name, fit(SEMI, name, 30, cw), WHITE, 0, "ms")
+        pf = fit(XB, price, 64, cw)
+        pw_ = tw(pf, price)
+        grad_text(im, (cx - pw_ / 2, ny + 66), price, pf, (190, 170, 255), (120, 90, 255))
+        if tag:
+            text(im, (cx, ny + 100), tag.upper(), fit(SEMI, tag.upper(), 20, cw), LAV, 3, "ms")
+    footer(im, ft); return im
+
+
 def _badge(im, x, y, label):
     d = ImageDraw.Draw(im)
     f = F(XB, 40); w = int(tw(f, label)) + 30
@@ -588,7 +616,7 @@ def ranking(sp, idx, total, ft):
     footer(im, ft); return im
 
 
-BUILDERS = {"grid": grid, "pair": pair, "ranking": ranking, "photocover": photocover, "cover": cover, "cta_center": cta_center, "phones": phones, "cta_phone": cta_phone, "feature": feature, "photo": photo, "cardstat": cardstat, "bars": bars, "hook": hook, "detail": detail, "point": point, "cta": cta}
+BUILDERS = {"trio": trio, "grid": grid, "pair": pair, "ranking": ranking, "photocover": photocover, "cover": cover, "cta_center": cta_center, "phones": phones, "cta_phone": cta_phone, "feature": feature, "photo": photo, "cardstat": cardstat, "bars": bars, "hook": hook, "detail": detail, "point": point, "cta": cta}
 
 
 def build(spec, out):
