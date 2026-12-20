@@ -524,6 +524,28 @@ def pair(sp, idx, total, ft):
     footer(im, ft); return im
 
 
+def grid(sp, idx, total, ft):
+    """3x3 binder page: nine cards in pockets on a page panel. sp: kicker, images (9, row by row), credit (optional)."""
+    im = canvas(); chrome(im, idx, total)
+    pill(im, (M, 150), sp["kicker"].upper())
+    gap, pad = 14, 20
+    top, bottom = 228, 1262
+    ch = (bottom - top - 2 * pad - 2 * gap) // 3; cw = int(ch / 1.395)
+    gw = 3 * cw + 2 * gap; pw = gw + 2 * pad
+    px = (W - pw) // 2 + 18  # leave room for the ring holes on the left
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle((px, top, px + pw, bottom), 26, fill=(22, 18, 42), outline=(106, 80, 220), width=3)
+    for hy in (top + (bottom - top) * k // 6 for k in (1, 3, 5)):
+        d.ellipse((px - 46, hy - 14, px - 18, hy + 14), fill=(10, 10, 16), outline=(106, 80, 220), width=3)
+    imgs = (sp.get("images") or []) + [None] * 9
+    for i in range(9):
+        r, c = divmod(i, 3)
+        x0 = px + pad + c * (cw + gap); y0 = top + pad + r * (ch + gap)
+        ImageDraw.Draw(im).rounded_rectangle((x0 - 5, y0 - 5, x0 + cw + 5, y0 + ch + 5), 14, fill=(34, 28, 64))
+        _place(im, _card_img(cw, ch, imgs[i]), x0 + cw // 2, y0 + ch // 2, 0, glow=None)
+    footer(im, ft); return im
+
+
 def _badge(im, x, y, label):
     d = ImageDraw.Draw(im)
     f = F(XB, 40); w = int(tw(f, label)) + 30
@@ -566,7 +588,7 @@ def ranking(sp, idx, total, ft):
     footer(im, ft); return im
 
 
-BUILDERS = {"pair": pair, "ranking": ranking, "photocover": photocover, "cover": cover, "cta_center": cta_center, "phones": phones, "cta_phone": cta_phone, "feature": feature, "photo": photo, "cardstat": cardstat, "bars": bars, "hook": hook, "detail": detail, "point": point, "cta": cta}
+BUILDERS = {"grid": grid, "pair": pair, "ranking": ranking, "photocover": photocover, "cover": cover, "cta_center": cta_center, "phones": phones, "cta_phone": cta_phone, "feature": feature, "photo": photo, "cardstat": cardstat, "bars": bars, "hook": hook, "detail": detail, "point": point, "cta": cta}
 
 
 def build(spec, out):

@@ -60,7 +60,7 @@ News posts keep the old game rotation logic (Riftbound, Union Arena, Gundam, Lor
 
 ### Format rules
 - **Evolution / transformation:** one line per post (e.g. a Digimon digivolution line, a Yu-Gi-Oh! fusion chain, a character's card history). Slide 1 photocover, then one `pair` or `photo` slide per stage, last slide `cta`. Card order and names must be verified against the game's official card database.
-- **Binder page of the week:** 2 to 3 `pair` slides of cards whose art connects or complements each other. This is the app's home turf: the caption should say it is a binder-page idea and point to Virtual Binder.
+- **Binder page of the week:** a full 3x3 page (nine cards that belong together: a theme, a set, a cast). Slides: `photocover`, one `grid` slide with all nine cards row by row, a `point` slide saying how the page reads (Row 1 / Row 2 / Row 3), `cta`. No side-by-side `pair` slides for binder pages (David, Dec 21 2026). This is the app's home turf: the caption should say it is a binder-page idea and point to Virtual Binder.
 - **Top 5 ranking:** every price needs a source and a date. Use sold data (eBay sold or a named price guide), never asking prices, put the source and date in the slide `note` and the caption. If prices cannot be verified in this run, switch to Debut vs Now. No prices from memory.
 - **Debut vs Now:** first print next to latest print (or an artist's early vs recent work). Verify both with the official database.
 - **Regret / meme formats:** Phase 1 only proposes the angle and asks David for his own story or the images; nothing is invented about David's purchases.
@@ -129,8 +129,9 @@ App-feature post: slide 1 hook on one feature (page scan, depth-effect cards, st
   {"type":"detail","kicker":"Coming Oct 23","big":"Oct 23","title":"Product name","rows":[["Label","Value"], ...up to 5]},
   {"type":"point","kicker":"Market","lines":["Two","lines"],"stat":["label","$value","up|down|flat"],"body":["short paragraph"]},
   {"type":"pair","kicker":"Pokémon · Pair #1","lines":["Display them","side by side"],"images":["/path/a.png","/path/b.png"],"labels":["Left tag","Right tag"],"names":["Card A","Card B"],"body":"One or two short lines","credit":"Publisher"},
+  {"type":"grid","kicker":"Binder page of the week","images":["/path/1.png", "... 9 images, row by row"]},
   {"type":"ranking","kicker":"Top 5","lines":["Most wanted","X cards"],"rows":[["Name","Version","$123"], ...up to 5],"note":"Source and date of the prices"},
   {"type":"cta"}
  ]}
 ```
-Limits: photocover `lines` max 2 but use 1 when `accent` is long (2 lines + accent overlaps the swipe text; always open the rendered slide), `accent` about 14 characters max, hook `lines` max 2, `chips` 2 to 3; photo `lines` max 2, `body` 2 short lines; detail `title` max 2 lines, `rows` max 5; pair `lines` max 2, `body` 1 to 2 short lines, `labels`/`names` about 18 characters each; ranking `rows` max 5, `note` one line. Missing or "PLACEHOLDER" images draw a dry-run frame.
+Limits: photocover `lines` max 2 but use 1 when `accent` is long (2 lines + accent overlaps the swipe text; always open the rendered slide), `accent` about 14 characters max, hook `lines` max 2, `chips` 2 to 3; photo `lines` max 2, `body` 2 short lines; detail `title` max 2 lines, `rows` max 5; pair `lines` max 2, `body` 1 to 2 short lines, `labels`/`names` about 18 characters each; ranking `rows` max 5, `note` one line; grid exactly 9 `images` (missing ones draw a dry-run frame). Missing or "PLACEHOLDER" images draw a dry-run frame.
