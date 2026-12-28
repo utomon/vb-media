@@ -506,7 +506,8 @@ def pair(sp, idx, total, ft):
         text(im, (M, y + 22), wrap(sp["body"], F(MED, 32), W - 2 * M)[0], F(MED, 32), (205, 205, 220)); y += 50
     gap = 40
     cw = (W - 2 * M - gap) // 2; ch = int(cw * 1.395)
-    if ch > 570: ch = 570; cw = int(ch / 1.395)
+    cap = 530 if sp.get("body") else 570  # body line pushes cards down: keep clear of the footer
+    if ch > cap: ch = cap; cw = int(ch / 1.395)
     cy = y + 30 + ch // 2
     imgs = sp.get("images") or [None, None]
     xs = (W // 2 - gap // 2 - cw // 2, W // 2 + gap // 2 + cw // 2)
