@@ -30,7 +30,14 @@ Evergreen formats (evolution lines, binder pages, rankings, Debut vs Now) take c
 - **Known data problems (verify, do not trust blindly):** skip any card with no default price when the format needs one; only 9 placeholder cards (Yu-Gi-Oh!) are named "???" with no set and no price: skip any card with no set code or a "???" name, but Yu-Gi-Oh! itself is fine to use (an unfiltered search sorts by name, so "???" comes first: always filter with q, set or limit and check results). One Piece set codes are correct: a card's `id` keeps the code PRINTED on the card, while `set` is the product it was released in, so reprints and SP parallels sit in a later set (e.g. ST31-004 Luffy is an SP card in OP-17, and PRB-01/PRB-02 hold OP01 to OP09 reprints). In a post, quote the printed code (from the id) and name the set it came out in. One Piece names mix full-width and half-width characters (e.g. the D in Monkey D. Luffy): normalise when comparing. Magic prices on prod are about 1 day old (a week-old price was UAT's test copy), but keep the 7-day rule.
 
 ## Daily rotation (default): 2 posts a day, format + game
-Two posts every day: Post A (10:00) and Post B (19:00). Rule of thumb: if one is news, the other is an evergreen format, so the day never has two posts of the same kind. Each post has a FORMAT and a game. If the format cannot be done well (no verifiable facts, no usable image), fall back to a news story for that game, then to the app-feature post. Never repeat a format+topic pair from the last 14 days of `briefs/`, and never use the same story, card or character in A and B on the same day.
+Two posts every day: Post A (10:00) and Post B (19:00). Rule of thumb: if one is news, the other is an evergreen format, so the day never has two posts of the same kind. Each post has a FORMAT and a game. If the format cannot be done well (no verifiable facts, no usable image), fall back to a news story for that game, then to the app-feature post. Never use the same story, card or character in A and B on the same day.
+
+### No repeats: Posterly is the record (checked FIRST, every run)
+`briefs/` is NOT a reliable history (runs used to push briefs to their own `claude/...` branches, never to `main`, so a Dec 28 batch rebuilt five posts published the week before). Before planning anything:
+1. Posterly `whoami`, then `list_posts` with `scheduled_from` = 60 days ago, `scheduled_to` = the end of the period being planned, `timezone` Asia/Jakarta, `limit` 200 (page until it says complete). Read-only: listing posts is allowed before David's "go". Open a caption with `get_post` when the list truncates it and it might overlap.
+2. No card, character, evolution line, card pair or price-list topic that appears in a published or scheduled post in the last 60 days. Same game in the same format: not within 14 days.
+3. No format twice in the same week unless the rotation table requires it, and never on back-to-back slots.
+4. Also check `briefs/` on `main` and earlier slots of the same batch. Write "Checked against Posterly <date range>" in each brief.
 
 | Day | Post A (10:00) | Post B (19:00) |
 |---|---|---|
@@ -50,7 +57,8 @@ News posts keep the old game rotation logic (Riftbound, Union Arena, Gundam, Lor
 - **Daily run (07:52 Jakarta): news posts only.** News is fresh, so it is researched, built and approved the same day. It covers today's news slot(s) from the table (Mon A, Tue B, Wed A, Thu B, Fri B). On days with no news slot, the daily run does nothing and sends no notification.
 - **Weekly batch run (once a week, Friday): every non-news slot for the next 7 days.** Evergreen formats (binder pages, evolution lines, Top 5 rankings, Debut vs Now, regret/meme, app-feature) are planned, built and approved together, then scheduled on Posterly at their slots (A 10:00, B 19:00) through the week. The batch covers the 7 days starting the day after the batch day (Saturday to the following Friday), so no slot is covered twice. The batch day itself is covered by the previous batch. Friday news slots (B) still come from the daily run. Rotate games across the week so no game repeats in a format.
 - **Batch rules:**
-  - Same data and image rules as the daily run (Card data API section). Check `briefs/` for the last 14 days and for earlier slots in the same batch so nothing repeats.
+  - Same data and image rules as the daily run (Card data API section). Run the Posterly no-repeat check above first; also check `briefs/` and earlier slots in the same batch.
+  - Briefs must reach `main`: commit them on the session branch, then merge that branch into `main` and push `main`, so the next run (which clones `main`) sees them.
   - Briefs are written to `briefs/YYYY-MM-DD-a.md` and `-b.md` for each slot's date, the same naming as the daily run.
   - **Prices go stale:** a ranking slide shows "Prices as of <date>, <source>". A Top 5 slot more than 4 days after the batch day is swapped for Debut vs Now (or built by the daily run that morning if David prefers). Never schedule a ranking with prices older than 7 days at its post time.
   - **Regret / meme Saturday slot:** needs David's own story or the meme images. Ask in the batch notification; if there is no answer, use "can't unsee" card-art from the API or swap the slot for Debut vs Now.
@@ -58,8 +66,16 @@ News posts keep the old game rotation logic (Riftbound, Union Arena, Gundam, Lor
   - X: only the one post chosen for X that week (about 2 a week in total counting news). Check `get_x_posting_quota` and ask David which.
   - Scheduled posts later in the week are not re-verified at post time, so keep claims evergreen (no "just released" or "this week") and keep the facts and prices in the posts dated.
 
+### Engagement rules (all evergreen formats; from the Dec 2026 research: sends/shares and saves count most, the first slide decides reach)
+- **Slide 1 asks or teases, it does not label.** Bad: "Frozen Sisters Page", "Lightning Bolt 1993 vs 2026" (the cover gives the answer). Good: "One Stitch is $1,320", "Which ring is $3,750?", "Flip this card.", "Put 167 next to 168". Pay the hook off within 1 to 2 swipes.
+- **Use the prices we have.** Guess-and-reveal is the default for rankings and Debut vs Now: cover with the cards and no prices, then one `card` slide per reveal (countdown #5 to #1), then a `ranking` summary ("Save this price list"). Debut vs Now: guess slide ("Comment 1999 or 2026"), reveal each, add a twist card when the data has one. Price rules unchanged (dated, ≤7 days at post time; no prices on posts more than 7 days after the price date).
+- **Shareable test:** would someone DM this to a friend? Prefer surprising facts (the oldest card is not the priciest; a card flips into a new name; the art meets across two cards).
+- **No CTA ad slide** on card posts. The app line stays in the caption. The app-feature post keeps its closing slide.
+- **Captions:** line 1 is the hook or the question, not "Game | Topic". End with a concrete prompt ("Comment 1, 2 or 3", "Guess before you swipe").
+- **Bandai watermarks:** One Piece, Gundam (and some Digimon BT23+) images carry a "SAMPLE" watermark on every source (official sites included): do not use them for evergreen posts.
+
 ### Format rules
-- **Evolution / transformation:** one line per post (e.g. a Digimon digivolution line, a Yu-Gi-Oh! fusion chain, a character's card history). Slide 1 photocover, then one `pair` or `photo` slide per stage, last slide `cta`. Card order and names must be verified against the game's official card database.
+- **Evolution / transformation:** one line per post (e.g. a Digimon digivolution line, a Yu-Gi-Oh! fusion chain, Magic double-faced cards, a character's card history). Slide 1 photocover, then one `pair` slide per stage or flip; no `cta` slide. Card order and names must be verified against the game's official card database.
 - **Binder page of the week:** 2 to 3 `pair` slides of cards whose art connects or complements each other. This is the app's home turf: the caption should say it is a binder-page idea and point to Virtual Binder.
 - **Top 5 ranking:** every price needs a source and a date. Use sold data (eBay sold or a named price guide), never asking prices, put the source and date in the slide `note` and the caption. If prices cannot be verified in this run, switch to Debut vs Now. No prices from memory.
 - **Debut vs Now:** first print next to latest print (or an artist's early vs recent work). Verify both with the official database.
@@ -107,7 +123,7 @@ News posts keep the old game rotation logic (Riftbound, Union Arena, Gundam, Lor
 - Git history keeps old files (about 1 MB per post as JPEG). If the repo ever nears a few hundred MB, squash history.
 
 ## Caption format
-Line 1: hook with emoji (e.g. "Magic: The Gathering | Star Trek release dates 🖖"). 2 to 4 short factual lines. "Availability may vary by region." plus source credit. Soft app line: "Keep every pull organized and track what it's worth. Download Virtual Binder on the App Store (link in bio) and follow @virtualbinder.app". 4 to 6 hashtags. Under 1000 characters. No em dashes.
+Line 1: hook with emoji. News: "Magic: The Gathering | Star Trek release dates 🖖". Evergreen: the hook or question itself ("One of these Stitch cards is worth $1,320. Guess which before you swipe 👀"). 2 to 4 short factual lines. "Availability may vary by region." plus source credit. Soft app line: "Keep every pull organized and track what it's worth. Download Virtual Binder on the App Store (link in bio) and follow @virtualbinder.app". 4 to 6 hashtags. Under 1000 characters. No em dashes.
 
 ## Rules
 - Facts only from sources verified in this run. Say "reported" for unconfirmed items. No prices, dates or card details from memory.
@@ -129,7 +145,8 @@ App-feature post: slide 1 hook on one feature (page scan, depth-effect cards, st
   {"type":"detail","kicker":"Coming Oct 23","big":"Oct 23","title":"Product name","rows":[["Label","Value"], ...up to 5]},
   {"type":"point","kicker":"Market","lines":["Two","lines"],"stat":["label","$value","up|down|flat"],"body":["short paragraph"]},
   {"type":"pair","kicker":"Pokémon · Pair #1","lines":["Display them","side by side"],"images":["/path/a.png","/path/b.png"],"labels":["Left tag","Right tag"],"names":["Card A","Card B"],"body":"One or two short lines","credit":"Publisher"},
-  {"type":"ranking","kicker":"Top 5","lines":["Most wanted","X cards"],"rows":[["Name","Version","$123"], ...up to 5],"note":"Source and date of the prices"},
+  {"type":"ranking","kicker":"Top 5","lines":["Most wanted","X cards"],"rows":[["Name","Version","$123","/path/img"], ...up to 5],"note":"Source and date of the prices"},
+  {"type":"card","kicker":"#1","lines":["And the","winner is"],"image":"/path/card.png","big":"$1,320","name":"Card name","label":"Set #num · rarity","body":"One or two short lines","note":"Prices: <source>, <date>"},
   {"type":"cta"}
  ]}
 ```

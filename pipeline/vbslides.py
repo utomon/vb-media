@@ -567,7 +567,34 @@ def ranking(sp, idx, total, ft):
     footer(im, ft); return im
 
 
-BUILDERS = {"pair": pair, "ranking": ranking, "photocover": photocover, "cover": cover, "cta_center": cta_center, "phones": phones, "cta_phone": cta_phone, "feature": feature, "photo": photo, "cardstat": cardstat, "bars": bars, "hook": hook, "detail": detail, "point": point, "cta": cta}
+def card(sp, idx, total, ft):
+    """Reveal slide: ONE big card left, big value/stat right. sp: kicker, lines (max 2), image, big (gradient value, e.g. "$1,320"), name, label, body (1 to 3 short lines), credit."""
+    im = canvas(); chrome(im, idx, total)
+    pill(im, (M, 190), sp["kicker"].upper())
+    y = 350
+    for ln in sp["lines"][:2]:
+        text(im, (M, y), ln.upper(), fit(XB, ln.upper(), 92, W - 2 * M), WHITE); y += 90
+    ch = 640; cw = int(ch / 1.395); top = y + 10
+    _place(im, _card_img(cw, ch, sp.get("image")), M + cw // 2 + 6, top + ch // 2, -2)
+    x = M + cw + 50; maxw = W - M - x
+    ty = top + 150
+    if sp.get("big"):
+        vf = fit(XB, sp["big"].upper(), 170, maxw)
+        grad_text(im, (x, ty), sp["big"].upper(), vf, (190, 170, 255), (120, 90, 255)); ty += 70
+    for ln in wrap(sp.get("name", ""), F(SEMI, 38), maxw)[:3]:
+        text(im, (x, ty), ln, F(SEMI, 38), WHITE); ty += 46
+    if sp.get("label"):
+        for ln in wrap(sp["label"].upper(), F(SEMI, 22), maxw)[:2]:
+            text(im, (x, ty + 6), ln, F(SEMI, 22), LAV, 3); ty += 32
+    ty += 30
+    for ln in wrap(sp.get("body", ""), F(MED, 30), maxw)[:6]:
+        text(im, (x, ty), ln, F(MED, 30), (205, 205, 220)); ty += 42
+    if sp.get("note"):
+        text(im, (M, H - 108), sp["note"], F(MED, 24), (150, 150, 170))
+    footer(im, ft); return im
+
+
+BUILDERS = {"card": card, "pair": pair, "ranking": ranking, "photocover": photocover, "cover": cover, "cta_center": cta_center, "phones": phones, "cta_phone": cta_phone, "feature": feature, "photo": photo, "cardstat": cardstat, "bars": bars, "hook": hook, "detail": detail, "point": point, "cta": cta}
 
 
 def build(spec, out):
